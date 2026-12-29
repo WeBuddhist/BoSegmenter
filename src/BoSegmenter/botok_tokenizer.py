@@ -1,3 +1,5 @@
+from __future__ import annotations  # list[dict] below needs it on Python 3.8
+
 from botok.tokenizers.sentencetokenizer import sentence_tokenizer
 from botok.tokenizers.wordtokenizer import WordTokenizer
 
