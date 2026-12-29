@@ -28,6 +28,13 @@ def test_spaces_do_not_change_the_cuts(steps):
     assert ["".join(s.split()) for s in a] == ["".join(s.split()) for s in b]
 
 
+def test_botok_and_rules():
+    verse = "ཀ་ཁ་ག་ང་ཅ་ཆ་ཇ། །" * 3 + "ཀ་ཁ་ག་ང་ཅ་ཆ་ཤོག། །"
+    text = "དཔེ་ཆ་བཞུགས་སོ། །" + verse + "དང་པོ་ནི། ལས་བྱེད་པ་ཡིན། དེ་ནས་འགྲོ་དགོས། "
+    assert segment(text, "botok+rules") == [
+        "དཔེ་ཆ་བཞུགས་སོ། །", verse, "དང་པོ་ནི། ", "ལས་བྱེད་པ་ཡིན། ", "དེ་ནས་འགྲོ་དགོས། "]
+
+
 def test_it_cuts_only_after_punctuation():
     text = "བཀྲ་ཤིས་བདེ་ལེགས་ཡོད་ན་" * 12 + "ཡིན་ནོ། དེ་ནས་ལས་བྱེད་དགོས་སོ། །"  # Botok cuts such a long sentence by itself
     assert [len(s) for s in segment(text, "botok")] == [text.index("། ") + 2, len(text) - text.index("། ") - 2]
