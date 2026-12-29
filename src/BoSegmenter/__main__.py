@@ -1,4 +1,4 @@
-"""python -m BoSegmenter FILE --steps botok [--out SEGMENTS.json]"""
+"""python -m BoSegmenter FILE --steps botok+rules [--out SEGMENTS.json]"""
 import argparse
 import json
 
