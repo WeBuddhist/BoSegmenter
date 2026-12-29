@@ -1,148 +1,47 @@
-# README
+# BoSegmenter
 
-> **Note:** This readme template is based on one from the [Good Docs Project](https://thegooddocsproject.dev). You can find it and a guide to filling it out [here](https://gitlab.com/tgdp/templates/-/tree/main/readme). (_Erase this note after filling out the readme._)
+Cuts Tibetan texts into segments. The text itself is never changed: joined together, the segments are the original
+text, character for character.
 
-<h1 align="center">
-  <br>
-  <a href="https://openpecha.org"><img src="https://avatars.githubusercontent.com/u/82142807?s=400&u=19e108a15566f3a1449bafb03b8dd706a72aebcd&v=4" alt="OpenPecha" width="150"></a>
-  <br>
-</h1>
+    text -> clean -> Botok -> check -> segments
 
-## _Project Name_
-_The project name should match its code's capability so that new users can easily understand what it does._
+One setting, `steps`, says how far to go. Cleaning and the check always run.
 
-## Owner(s)
+| `steps` | What cuts the text |
+|---|---|
+| `botok` | Botok only, the Rust version ([botok-rs](https://github.com/WeBuddhist/botok-rs)) |
 
-_Change to the owner(s) of the new repo. (This template's owners are:)_
-- [@ngawangtrinley](https://github.com/ngawangtrinley)
-- [@mikkokotila](https://github.com/mikkokotila)
-- [@evanyerburgh](https://github.com/evanyerburgh)
+Cleaning tidies the spaces in a working copy, so that they do not affect the cuts. The segments keep the original spaces
+and line breaks.
 
+## Install
 
-## Table of contents
-<p align="center">
-  <a href="#project-description">Project description</a> •
-  <a href="#who-this-project-is-for">Who this project is for</a> •
-  <a href="#project-dependencies">Project dependencies</a> •
-  <a href="#instructions-for-use">Instructions for use</a> •
-  <a href="#contributing-guidelines">Contributing guidelines</a> •
-  <a href="#additional-documentation">Additional documentation</a> •
-  <a href="#how-to-get-help">How to get help</a> •
-  <a href="#terms-of-use">Terms of use</a>
-</p>
-<hr>
+    pip install git+https://github.com/WeBuddhist/BoSegmenter.git
 
-## Project description
-_Use one of these:_
+botok-rs is built while it installs, so [Rust](https://rustup.rs) must be on the computer.
 
-With _Project Name_ you can _verb_ _noun_...
+## Use
 
-_Project Name_ helps you _verb_ _noun_...
+```python
+from BoSegmenter.workflow import segment
 
+segments = segment(text, steps="botok")   # a list of strings
+```
 
-## Who this project is for
-This project is intended for _target user_ who wants to _user objective_.
+    python -m BoSegmenter FILE --steps botok                    print the segments
+    python -m BoSegmenter FILE --steps botok --out FILE.json    save them
 
+Botok's dictionary ([botok-data](https://github.com/Esukhia/botok-data)) is in `src/BoSegmenter/botok_pack/`, so nothing is downloaded when the program runs. Botok's cuts are
+used only after punctuation (a shad, ༔, or ཿ before a space), so a segment never ends in the middle of a line.
 
-## Project dependencies
-Before using _Project Name_, ensure you have:
-* python _version_
-* _Prerequisite 2_
-* _Prerequisite 3..._
+`BoSegmenter.botok_tokenizer.get_segments`, the first version of this package, still works as before.
+It uses the Python version of Botok.
 
+## Tests
 
-## Instructions for use
-Get started with _Project Name_ by _(write the first step a user needs to start using the project. Use a verb to start.)_.
+    pip install ".[dev]"
+    PYTHONPATH=src pytest
 
+## License
 
-### Install _Project Name_
-1. _Write the step here._ 
-
-    _Explanatory text here_ 
-    
-    _(Optional: Include a code sample or screenshot that helps your users complete this step.)_
-
-2. _Write the step here._
- 
-    a. _Substep 1_ 
-    
-    b. _Substep 2_
-
-
-### Configure _Project Name_
-1. _Write the step here._
-2. _Write the step here._
-
-
-### Run _Project Name_
-1. _Write the step here._
-2. _Write the step here._
-
-
-### Troubleshoot _Project Name_
-1. _Write the step here._
-2. _Write the step here._
-
-<table>
-  <tr>
-   <td>
-    Issue
-   </td>
-   <td>
-    Solution
-   </td>
-  </tr>
-  <tr>
-   <td>
-    _Describe the issue here_
-   </td>
-   <td>
-    _Write solution here_
-   </td>
-  </tr>
-  <tr>
-   <td>
-    _Describe the issue here_
-   </td>
-   <td>
-    _Write solution here_
-   </td>
-  </tr>
-  <tr>
-   <td>
-    _Describe the issue here_
-   </td>
-   <td>
-    _Write solution here_
-   </td>
-  </tr>
-</table>
-
-
-Other troubleshooting supports:
-* _Link to FAQs_
-* _Link to runbooks_
-* _Link to other relevant support information_
-
-
-## Contributing guidelines
-If you'd like to help out, check out our [contributing guidelines](/CONTRIBUTING.md).
-
-
-## Additional documentation
-_Include links and brief descriptions to additional documentation._
-
-For more information:
-* [Reference link 1](#)
-* [Reference link 2](#)
-* [Reference link 3](#)
-
-
-## How to get help
-* File an issue.
-* Email us at openpecha[at]gmail.com.
-* Join our [discord](https://discord.com/invite/7GFpPFSTeA).
-
-
-## Terms of use
-_Project Name_ is licensed under the [MIT License](/LICENSE.md).
+[MIT](LICENSE)
