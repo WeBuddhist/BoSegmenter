@@ -5,8 +5,9 @@ import sys
 
 import pytest
 
-from BoSegmenter.workflow import STEPS, segment
+from BoSegmenter.workflow import segment
 
+STEPS = ("botok", "botok+rules")  # the LLM step has no tests: it needs a key and costs money
 SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src")
 TEXT = "༄༅། །བཀྲ་ཤིས་བདེ་ལེགས་ཡིན་ནོ།།  དེ་ནས་ལས་བྱེད་དགོས་སོ། །\n\nང་ཚོ་བོད་པ་ཡིན་ནོ། །\n"
 

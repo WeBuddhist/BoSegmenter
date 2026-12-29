@@ -113,6 +113,22 @@ def stanza_ends(P, verse):
     return out
 
 
+def halves(P, verse, cuts):
+    """The index of the second line of each 4-line stanza whose halves both end a sentence, so that it could be cut in
+    two. Whether it should be is a question of meaning: the rules leave it whole, the LLM may cut it."""
+    def done(i):
+        return final(P[i][1]) or ends(VERB, P[i][1])
+    out, a = set(), 0
+    for i in range(len(P)):
+        if i not in verse:
+            a = i + 1
+        elif P[i][0] in cuts or i + 1 not in verse:
+            if i - a == 3 and done(a + 1) and done(i):
+                out.add(a + 1)
+            a = i + 1
+    return out
+
+
 def rule_cuts(P):
     """The cut positions, for the pieces of pieces.make_pieces. The first rule that fits a piece decides."""
     verse = verse_lines(P)
