@@ -1,4 +1,4 @@
-from BoSegmenter.botok_tokenizer import get_segment_spans, get_segments
+from BoSegmenter.botok_tokenizer import get_segment_spans, get_segments, sorted_config
 
 from pathlib import Path
 
@@ -24,6 +24,17 @@ def test_get_segment_spans():
     ]
     spans = get_segment_spans(segments)
     assert spans == expected_spans
+
+def test_dictionary_files_are_always_in_the_same_order(monkeypatch):
+    def files():
+        config = sorted_config()
+        return [list(part.items()) for part in (config.dictionary, config.adjustments)]
+
+    expected = files()
+    for name in ("iterdir", "rglob"):  # a computer that lists the files the other way round
+        real = getattr(Path, name)
+        monkeypatch.setattr(Path, name, lambda self, *args, real=real: iter(sorted(real(self, *args), reverse=True)))
+    assert files() == expected
 
 def test_get_segments():
     text = "༄༅། །རྣམ་པར་བཤད་པ་རིགས་པའི་མདོ་སྡེའི་དུམ་བུ་བརྒྱ། ༄༅། །རྒྱ་གར་སྐད་དུ། བྱཱ་ཁྱཱ་ཡུཀྟི་སཱུ་ཏྲ་ཁཎྜ་ཤ་ཏཾ། བོད་སྐད་དུ། རྣམ་པར་བཤད་པ་རིགས་པའི་མདོ་སྡེའི་དུམ་བུ་བརྒྱ། འཇམ་དཔལ་གཞོན་ནུར་གྱུར་པ་ལ་ཕྱག་འཚལ་ལོ། །ཆོས་གང་དག་ཐོག་མར་དགེ་བ། བར་དུ་དགེ་བ། ཐ་མར་དགེ་བ། དོན་བཟང་པོ། །ཚིག་འབྲུ་བཟང་པོ། མ་འདྲེས་པ། ཡོངས་སུ་རྫོགས་པ། ཡོངས་སུ་དག་པ། ཡོངས་སུ་བྱང་བ། ཚངས་པར་སྤྱོད་པ། མངོན་པར་བརྗོད་པས་མངོན་པར་རྗོད་པར་བྱེད་པ་ནི་མང་དུ་ཐོས་པ་དང་། ཐོས་པའི་གཞི་ཅན་དང་། ཐོས་པ་བསགས་པ་ཡིན་ཏེ། དེ་ཆོས་དེ་ལྟ་བུ་མང་པོ་ཐོས་པ་དང་། བཟུང་བ་དང་། "

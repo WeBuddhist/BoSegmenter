@@ -1,5 +1,6 @@
 from __future__ import annotations  # list[dict] below needs it on Python 3.8
 
+from botok.config import Config
 from botok.tokenizers.sentencetokenizer import sentence_tokenizer
 from botok.tokenizers.wordtokenizer import WordTokenizer
 
@@ -43,8 +44,17 @@ def prepare_segments(sentence_tokens: list[dict]) -> list[str]:
         segments.append(current_segment)
     return segments
 
+def sorted_config() -> Config:
+    """Botok's usual dictionary, with its files in a fixed order. Botok takes them in the order in which the computer
+    lists them, and that order changes the segments."""
+    config = Config()
+    for part in (config.dictionary, config.adjustments):
+        for name in sorted(part):
+            part[name] = sorted(part.pop(name))
+    return config
+
 def get_segments(text: str) -> list[str]:
-    tokenizer = WordTokenizer()
+    tokenizer = WordTokenizer(sorted_config())
     tokens = tokenizer.tokenize(text)
     sentence_tokens = sentence_tokenizer(tokens)
     segments = prepare_segments(sentence_tokens)
