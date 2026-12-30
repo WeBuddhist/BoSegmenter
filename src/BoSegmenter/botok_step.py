@@ -6,7 +6,7 @@ import unicodedata
 
 import botok_rs
 
-from .syllables import SHAD, UNIT, units_before
+from .syllables import SHAD, UNIT, unit_counter
 
 PACK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "botok_pack")
 PIECE = re.compile(r"[^\s\u0f0b-\u0f14]+|.", re.S)  # a syllable, or one punctuation mark or space
@@ -28,6 +28,7 @@ def botok_cuts(text):
         at[end] = m.end()
     tokens = _tokenizer().tokenize("".join(nfc))
     starts = [tokens[s.start_idx].start for s in botok_rs.sentence_tokenize(tokens)]
-    cuts = {units_before(text, at[b]) for b in starts if b in at}
-    punctuation = {units_before(text, m.end()) for m in SHAD.finditer(text)}
+    units_before = unit_counter(text)
+    cuts = {units_before(at[b]) for b in starts if b in at}
+    punctuation = {units_before(m.end()) for m in SHAD.finditer(text)}
     return cuts & punctuation - {0, len(UNIT.findall(text))}
