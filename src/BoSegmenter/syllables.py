@@ -1,5 +1,6 @@
 """Counting syllables and tidying spaces. A cut is stored as the number of syllables before it."""
 import re
+from bisect import bisect_left
 
 UNIT = re.compile(r"[\u0f20-\u0f33\u0f40-\u0fbc]+")  # a syllable or a number
 SHAD = re.compile(r"[།༎༏༐༑༔]|ཿ(?=\s)")  # punctuation after which a text may be cut; ཿ can close a mantra
@@ -12,5 +13,7 @@ def normalise(s):
     return s
 
 
-def units_before(text, offset):
-    return sum(m.start() < offset for m in UNIT.finditer(text))
+def unit_counter(text):
+    """A function: how many syllables of `text` start before a place in it. It counts them only once."""
+    starts = [m.start() for m in UNIT.finditer(text)]
+    return lambda offset: bisect_left(starts, offset)

@@ -7,7 +7,7 @@ import pytest
 
 from BoSegmenter.workflow import segment
 
-STEPS = ("botok", "botok+rules")  # the LLM step has no tests: it needs a key and costs money
+MODES = ("rules", "botok")  # "rules+ai" has no tests: it needs a key and costs money
 SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src")
 TEXT = "༄༅། །བཀྲ་ཤིས་བདེ་ལེགས་ཡིན་ནོ།།  དེ་ནས་ལས་བྱེད་དགོས་སོ། །\n\nང་ཚོ་བོད་པ་ཡིན་ནོ། །\n"
 
@@ -17,22 +17,22 @@ def test_botok_only():
         "༄༅། །བཀྲ་ཤིས་བདེ་ལེགས་ཡིན་ནོ།།  ", "དེ་ནས་ལས་བྱེད་དགོས་སོ། །\n\n", "ང་ཚོ་བོད་པ་ཡིན་ནོ། །\n"]
 
 
-@pytest.mark.parametrize("steps", STEPS)
+@pytest.mark.parametrize("mode", MODES)
 @pytest.mark.parametrize("text", [TEXT, "ཀ", "  ཀ་ཁ།\r\n\tག། 1. (ང) abc ཅ༔ ཆ༔ ", TEXT.replace(" ", ""), TEXT * 20])
-def test_the_text_never_changes(steps, text):
-    assert "".join(segment(text, steps)) == text
+def test_the_text_never_changes(mode, text):
+    assert "".join(segment(text, mode)) == text
 
 
-@pytest.mark.parametrize("steps", STEPS)
-def test_spaces_do_not_change_the_cuts(steps):
-    a, b = segment(TEXT, steps), segment(TEXT.replace("\n\n", " ").replace("  ", " "), steps)
+@pytest.mark.parametrize("mode", MODES)
+def test_spaces_do_not_change_the_cuts(mode):
+    a, b = segment(TEXT, mode), segment(TEXT.replace("\n\n", " ").replace("  ", " "), mode)
     assert ["".join(s.split()) for s in a] == ["".join(s.split()) for s in b]
 
 
 def test_botok_and_rules():
     verse = "ཀ་ཁ་ག་ང་ཅ་ཆ་ཇ། །" * 3 + "ཀ་ཁ་ག་ང་ཅ་ཆ་ཤོག། །"
     text = "དཔེ་ཆ་བཞུགས་སོ། །" + verse + "དང་པོ་ནི། ལས་བྱེད་པ་ཡིན། དེ་ནས་འགྲོ་དགོས། "
-    assert segment(text, "botok+rules") == [
+    assert segment(text, "rules") == [
         "དཔེ་ཆ་བཞུགས་སོ། །", verse, "དང་པོ་ནི། ", "ལས་བྱེད་པ་ཡིན། ", "དེ་ནས་འགྲོ་དགོས། "]
 
 
@@ -54,19 +54,19 @@ def test_nothing_is_downloaded(tmp_path):
     assert not (tmp_path / "Documents").exists()
 
 
-@pytest.mark.parametrize("text, steps, why", [
-    (TEXT, "nonsense", "steps must be"), (TEXT, None, "steps must be"), ("", "botok", "no Tibetan"),
+@pytest.mark.parametrize("text, mode, why", [
+    (TEXT, "nonsense", "mode must be"), (TEXT, None, "mode must be"), ("", "botok", "no Tibetan"),
     ("hello", "botok", "no Tibetan")])
-def test_what_is_refused(text, steps, why):
+def test_what_is_refused(text, mode, why):
     with pytest.raises(ValueError, match=why):
-        segment(text, steps)
+        segment(text, mode)
 
 
-@pytest.mark.parametrize("steps", STEPS)
-def test_the_command(tmp_path, steps):
+@pytest.mark.parametrize("mode", MODES)
+def test_the_command(tmp_path, mode):
     (tmp_path / "a.txt").write_bytes(TEXT.encode("utf-8"))
-    cmd = [sys.executable, "-m", "BoSegmenter", "a.txt", "--steps", steps, "--out", "a.json"]
+    cmd = [sys.executable, "-m", "BoSegmenter", "a.txt", "--mode", mode, "--out", "a.json"]
     env = dict(os.environ, PYTHONPATH=SRC)
     assert subprocess.run(cmd, cwd=tmp_path, env=env).returncode == 0
-    assert json.loads((tmp_path / "a.json").read_text("utf-8")) == segment(TEXT, steps)
+    assert json.loads((tmp_path / "a.json").read_text("utf-8")) == segment(TEXT, mode)
     assert subprocess.run(cmd, cwd=tmp_path, env=env).returncode != 0  # it does not replace a file

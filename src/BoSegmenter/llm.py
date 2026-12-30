@@ -1,6 +1,7 @@
-"""One question to a language model, through LiteLLM. All its settings are environment variables:
+"""One question to a language model, through LiteLLM. Its settings are environment variables:
 
-  LLM_MODEL       which model, as "company/model"; without it, DEFAULT_MODEL
+  LLM_MODEL       which model, if none is chosen with the `model` parameter: a name in MODELS, or "company/model";
+                  without it, gemini
   the API key     under the company's usual name: GEMINI_API_KEY, ANTHROPIC_API_KEY, OPENAI_API_KEY, ...
   LLM_API_BASE    only to use another address than the company's own
   LLM_CACHE       the folder for saved answers; without it, ~/.cache/bosegmenter
@@ -14,7 +15,19 @@ import re
 import tempfile
 import time
 
-DEFAULT_MODEL = "gemini/gemini-3.8-flash"
+MODELS = {  # the short names
+    "gemini": "gemini/gemini-3.8-flash",
+    "claude": "anthropic/claude-sonnet-5-6",
+    "chatgpt": "openai/gpt-5.6-terra",
+}
+
+
+def full_name(model=None):
+    """The model as "company/model". Raises ValueError if it is neither that nor a short name."""
+    model = model or os.environ.get("LLM_MODEL") or "gemini"
+    if model not in MODELS and "/" not in model:
+        raise ValueError(f"model must be one of: {', '.join(MODELS)}, or company/model")
+    return MODELS.get(model, model)
 
 
 def _litellm():
@@ -39,18 +52,17 @@ def _without_keys(message):
     return re.sub(r"(sk-|AIza|AQ\.)[\w*.\-]+", "[key]", message)
 
 
-def check_settings():
+def check_settings(model):
     """Raises RuntimeError if LiteLLM or the API key is missing, before anything is sent."""
-    model, litellm = os.environ.get("LLM_MODEL") or DEFAULT_MODEL, _litellm()
-    known = litellm.validate_environment(model)
+    known = _litellm().validate_environment(model)
     if not known["keys_in_environment"] and known["missing_keys"] and not os.environ.get("LLM_API_BASE"):
         raise RuntimeError(f"no API key for {model}: set {' or '.join(sorted(known['missing_keys']))}")
 
 
-def ask(system, user, shape):
-    """The model's answer, as text. shape: the JSON schema it must follow. The same question is never paid for twice.
-    Raises RuntimeError if there is no answer."""
-    model, base = os.environ.get("LLM_MODEL") or DEFAULT_MODEL, os.environ.get("LLM_API_BASE") or None
+def ask(model, system, user, shape):
+    """The model's answer, as text. model: as "company/model". shape: the JSON schema it must follow. The same
+    question is never paid for twice. Raises RuntimeError if there is no answer."""
+    base = os.environ.get("LLM_API_BASE") or None
     question = dict(
         model=model, api_base=base, reasoning_effort="low",
         messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],

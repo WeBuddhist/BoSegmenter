@@ -52,9 +52,10 @@ def _read(answer, first, last, shown):
     return ends
 
 
-def llm_cuts(text, botok, rules):
-    """The corrected cuts. botok, rules: the cuts of the two steps before. Raises RuntimeError if the LLM cannot be
-    reached. Where it gives no usable answer, the rules' cuts stay, with a warning."""
+def llm_cuts(text, botok, rules, model):
+    """The corrected cuts. botok, rules: the cuts of the two steps before. model: as "company/model".
+    Raises RuntimeError if the LLM cannot be reached. Where it gives no usable answer, the rules' cuts stay,
+    with a warning."""
     pieces = make_pieces(text, botok)
     in_verse = {pieces[i][0] for i in verse_lines(pieces)}
     pieces = make_pieces(text, botok, visarga=True)
@@ -67,7 +68,7 @@ def llm_cuts(text, botok, rules):
     parts = [(a, b) for a, b in parts if any(k - 1 not in fixed for k in range(a, b + 1))]
     if not parts:
         return set(rules)
-    check_settings()
+    check_settings(model)
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "prompt.md"), encoding="utf-8") as f:
         prompt = f.read()
 
@@ -78,7 +79,7 @@ def llm_cuts(text, botok, rules):
                     + "\n".join(lines[k - 1] for k in shown))
         for _ in range(2):
             try:
-                return _read(ask(prompt, question, SHAPE), first, last, shown)
+                return _read(ask(model, prompt, question, SHAPE), first, last, shown)
             except ValueError as e:
                 question += f"\n\nYour previous answer was invalid ({e}). Answer again."
         return None
