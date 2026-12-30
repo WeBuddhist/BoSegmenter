@@ -68,6 +68,38 @@ Use an LLM:
 
     python -m BoSegmenter FILE --mode rules+ai --model claude
 
+## In the backend of a web page
+
+A web page cannot use this package by itself: it runs in the browser. Its backend installs the package and gives the page
+an endpoint. For example, with [FastAPI](https://fastapi.tiangolo.com):
+
+```python
+from typing import Literal
+
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+
+from BoSegmenter.workflow import segment
+
+app = FastAPI()
+
+
+class Request(BaseModel):
+    text: str
+    mode: Literal["rules", "rules+ai"] = "rules"
+    model: Literal["gemini", "claude", "chatgpt"] = "gemini"
+
+
+@app.post("/segment")
+def cut(request: Request):
+    try:
+        return {"segments": segment(request.text, mode=request.mode, model=request.model)}
+    except ValueError as error:  # for example, no Tibetan in the text
+        raise HTTPException(400, str(error))
+```
+
+The API key stays in the backend. The login, and how much each user may use, are also for the backend to decide.
+
 ## API keys
 
 Set your key as an environment variable, on the computer or server where BoSegmenter runs:
