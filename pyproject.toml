@@ -23,6 +23,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+llm = [
+    "litellm==1.113.4; python_version >= '3.10'",
+]
 dev = [
     "pytest",
     "pytest-cov",
@@ -39,4 +42,4 @@ where = ["src"]
 include = ["BoSegmenter"]
 
 [tool.setuptools.package-data]
-BoSegmenter = ["botok_pack/general/**/*.tsv"]
+BoSegmenter = ["botok_pack/general/**/*.tsv", "prompt.md"]
