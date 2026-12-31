@@ -42,4 +42,4 @@ where = ["src"]
 include = ["BoSegmenter"]
 
 [tool.setuptools.package-data]
-BoSegmenter = ["botok_pack/general/**/*.tsv", "prompt.md"]
+BoSegmenter = ["botok_pack/general/**/*.tsv", "prompt*.md"]

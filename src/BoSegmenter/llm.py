@@ -35,7 +35,7 @@ def _litellm():
     try:
         import litellm
     except ImportError:
-        raise RuntimeError("the LLM step needs LiteLLM: see Install in the README") from None
+        raise RuntimeError("the modes with ai need LiteLLM: see Install in the README") from None
     litellm.suppress_debug_info = True
     litellm.drop_params = True  # leave out settings that a model does not know
     litellm.register_model({"claude-sonnet-5-6": {  # LiteLLM 1.113.4 does not know yet what this model can do

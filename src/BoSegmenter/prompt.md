@@ -38,9 +38,11 @@ However short they are, do not join these to what comes before or after.
 
 # Verse
 - One stanza is one segment. Never join two stanzas, and do not cut inside a stanza, except for two couplets as below.
-- A stanza usually has four lines. Count the lines from where the verse begins. A stanza ends after its fourth line even when the sentence runs on. The draft has already counted, so keep its cuts between verse lines.
+- A stanza is a unit of sense: it ends where its sentence, wish or petition ends (…ཤོག, …གསོལ་བ་འདེབས།, …ཕྱག་འཚལ་ལོ།, …འོ།, …བསམ།). Usually that is after four lines, but two (see couplets below), three, five, six or more lines are just as correct when the sense closes there.
+- When a fourth line ends in a word that carries the sentence on (…སྟེ།, …ནས།, …ཞིང་།, …ལ།, …དང་།, …འི།), read on. If the sentence closes one to four lines later, the stanza ends there. If it runs on through a long passage in regular fours, cut after each four lines.
+- The draft has already divided the verse. Keep its cuts between verse lines unless the sense clearly closes at another line.
 - Two couplets: four lines can be two segments of two lines. Cut after the second line only if all of this is true: lines 1 and 2 are a complete statement or wish, lines 3 and 4 are another one, and each can be translated without the other. If the halves share a subject, a verb or one line of thought, or if you doubt, keep the four lines together.
-- Count again only if the draft counted wrongly: a prose line was taken for verse, a damaged line was left out, or a couplet or five-line verse is clearly complete.
+- Divide again if the draft counted wrongly: a prose line was taken for verse, a damaged line was left out, or a couplet or five-line verse is clearly complete.
 - A refrain or a repeated petition that closes each stanza belongs to that stanza.
 - A short call before a stanza (ཧཱུྃ༔, ཀྱེ།, ཨེ་མ་ཧོ།) belongs to the stanza after it.
 - Before you accept [VERSE], check the meaning. A prose sentence next to a stanza is its own segment even if it has the same number of syllables.
@@ -48,7 +50,7 @@ However short they are, do not join these to what comes before or after.
 # Rituals, sadhanas and practice instructions
 - One step is one segment. A step usually ends in a verb of doing, thinking or reciting: …བྱའོ།, …བསམ།, …བཟླ།, …འབུལ།, …བསྐྱེད།.
 - An instruction that introduces a recitation ends where the recitation begins, even after …ནི།, …སྟེ།, …ལ། or …ནས།. The stanza or mantra starts a new segment.
-- After a recitation, the instruction beginning ཞེས་…, ཅེས་… or ཤེས་… starts a new segment and goes with what follows.
+- After a recitation, the instruction beginning ཞེས་…, ཅེས་… or ཤེས་… starts a new segment and goes with what follows. A bare closing (ཞེས་སོ།) does not: it stays with the words it closes.
 - When only the opening words of a prayer or mantra are given (…སོགས་, …ནས་, …ཞེས་པས་), they stay inside the instruction.
 - A run of very short commands (2 to 6 syllables each) that make up one step is one segment.
 - In a long visualisation, each finished part is a segment: the palace, the seat, how the main figure appears, what that figure looks like and holds, how it sits, each group of the retinue. Cut there although no sentence has ended and the part closes in …ལ།, …དང་།, …བ། or …ཅན།; such a passage is often one sentence of 200 syllables, which nobody can translate as one unit.
@@ -57,7 +59,9 @@ However short they are, do not join these to what comes before or after.
 - One statement is one segment: a definition, or a claim with its reason (…ཏེ། … ཕྱིར།).
 - A question or objection (…ཞེ་ན།, …ཅེ་ན།, …སྙམ་ན།) stays with its answer. If the answer is long, its first sentence stays with the question and the rest is cut at sentence ends.
 - A quotation of up to one stanza stays in one segment with its source (…ལས།) and its closing (ཞེས་གསུངས་སོ།, ཞེས་སོ།).
-- A longer quotation is cut by stanza. The source goes with the first stanza. The closing ཞེས་… starts the next segment.
+- A longer quotation is cut by stanza. The source goes with the first stanza.
+- A bare closing that says nothing more (ཞེས་སོ།, ཞེས་གསུངས་སོ།, ཅེས་གསུངས།, ཞེས་གསུངས་པའི་ཕྱིར།) always stays with the words it closes: with the last stanza of a long quotation, and never alone. A ཞེས་… that goes on to a new statement or argument (ཞེས་པས། …) starts the next segment.
+- A new segment starts where the text turns to something new: another person's view (ཁ་ཅིག་, གཞན་དག་), another explanation (ཡང་ན་), an example (དཔེར་ན་), a supporting quotation (ཇི་སྐད་དུ་, དེ་སྐད་དུ་), or a second level of meaning (སྦས་དོན་ནི།, ངེས་དོན་ནི།). A few words of example inside a sentence stay in that sentence.
 - Words picked out of the root text and explained (…ཞེས་པ་ནི།) stay with their explanation.
 
 # Life stories, history and letters
