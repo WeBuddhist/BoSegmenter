@@ -13,6 +13,13 @@ def normalise(s):
     return s
 
 
+def paragraph_ends(text):
+    """The cuts at the blank lines of the original text, where there is punctuation before the blank line."""
+    units = [m.span() for m in UNIT.finditer(text)]
+    gaps = (text[a[1]:b[0]] for a, b in zip(units, units[1:]))
+    return {i for i, gap in enumerate(gaps, 1) if re.search(r"\n[^\S\n]*\n", gap) and SHAD.search(gap)}
+
+
 def unit_counter(text):
     """A function: how many syllables of `text` start before a place in it. It counts them only once."""
     starts = [m.start() for m in UNIT.finditer(text)]
