@@ -1,0 +1,84 @@
+"""The part of a skill's script that is not in src/BoSegmenter. build_skills.py puts them together.
+A line that ends in "#+ai" is kept only in the skills with that step, "#-ai" only in the others."""
+import argparse
+import json
+import os
+import sys
+
+
+class AnswersNeeded(Exception):  #+ai
+    """Some answers are missing or break a rule; the message says which."""  #+ai
+
+
+def _write_once(path, text):  #+ai
+    if os.path.exists(path):  #+ai
+        with open(path, encoding="utf-8", newline="") as f:  #+ai
+            if f.read() != text:  #+ai
+                raise ValueError(f"{path} is from another text: use a new folder")  #+ai
+    else:  #+ai
+        with open(path, "x", encoding="utf-8", newline="") as f:  #+ai
+            f.write(text)  #+ai
+
+
+def ask_agent(folder):  #+ai
+    """The questions go in `folder`, and the agent writes its answers beside them. Raises AnswersNeeded until every  #+ai
+    answer is there and correct."""  #+ai
+    def answer(questions):  #+ai
+        os.makedirs(folder, exist_ok=True)  #+ai
+        out, problems = [], []  #+ai
+        for i, q in enumerate(questions, 1):  #+ai
+            _write_once(os.path.join(folder, f"question-{i}.md"), q.text)  #+ai
+            name = f"answer-{i}.json"  #+ai
+            try:  #+ai
+                with open(os.path.join(folder, name), encoding="utf-8") as f:  #+ai
+                    out.append(read_answer(f.read(), q))  #+ai
+            except FileNotFoundError:  #+ai
+                problems.append(f"{name}: missing")  #+ai
+            except ValueError as e:  #+ai
+                problems.append(f"{name}: {e}")  #+ai
+        if problems:  #+ai
+            raise AnswersNeeded(f"{len(problems)} of {len(questions)} answers needed in {folder}\n" + "\n".join(problems))  #+ai
+        return out  #+ai
+    return answer  #+ai
+
+
+def segment(text, work):  #+ai
+def segment(text):  #-ai
+    """The segments of `text`: joined together they are the text again, character for character."""
+    if not UNIT.search(text):
+        raise ValueError("no Tibetan text to cut")
+    clean = normalise(text).strip()
+    botok = botok_cuts(clean)  #+botok
+    botok = set()  #-botok+rules
+    paragraphs = paragraph_ends(text)  #+rules
+    cuts = rule_cuts(make_pieces(clean, botok), paragraphs)  #+rules
+    verse, fixed = verse_marks(clean, botok, cuts, paragraphs)  #+rules+ai
+    cuts = ai_cuts(clean, botok, cuts, ask_agent(work), verse, fixed)  #+botok+rules+ai
+    cuts = ai_cuts(clean, None, cuts, ask_agent(work), verse, fixed)  #-botok+rules+ai
+    cuts = ai_cuts(clean, None, None, ask_agent(work))  #-rules+ai
+    return cut_original(text, cuts)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("text", help="a UTF-8 file with the untouched text")
+    ap.add_argument("--work", required=True, help="a folder for the questions and answers of this text")  #+ai
+    ap.add_argument("--out", required=True, help="a new JSON file for the segments")
+    a = ap.parse_args()
+    try:
+        with open(a.text, encoding="utf-8", newline="") as f:  # newline="": keep the line breaks as they are
+            segments = segment(f.read(), a.work)  #+ai
+            segments = segment(f.read())  #-ai
+        os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+        with open(a.out, "x", encoding="utf-8") as f:
+            json.dump(segments, f, ensure_ascii=False, indent=1)
+    except AnswersNeeded as e:  #+ai
+        print(e)  #+ai
+        sys.exit(3)  # not an error: write the answers and run the same command again  #+ai
+    except (ValueError, OSError) as e:
+        sys.exit(f"error: {e}")
+    print(f"{len(segments)} segments in {a.out}")
+
+
+if __name__ == "__main__":
+    main()
